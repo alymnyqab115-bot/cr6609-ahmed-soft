@@ -1,0 +1,31 @@
+name: Build CR6609 Ahmed Soft
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download Image Builder
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zstd
+          wget https://downloads.openwrt.org/releases/24.10.3/targets/ramips/mt7621/openwrt-imagebuilder-24.10.3-ramips-mt7621.Linux-x86_64.tar.zst
+          tar --zstd -xf openwrt-imagebuilder-24.10.3-ramips-mt7621.Linux-x86_64.tar.zst
+          mv openwrt-imagebuilder-24.10.3-ramips-mt7621.Linux-x86_64 builder
+
+      - name: Build firmware
+        run: |
+          cd builder
+          make image PROFILE="xiaomi_mi-router-cr6609" \
+            PACKAGES="luci luci-ssl luci-theme-argon luci-app-argon-config wpad-mesh-openssl -wpad-basic-mbedtls lldpd luci-app-commands usteer" \
+            FILES="$GITHUB_WORKSPACE/files"
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: CR6609-Ahmed-Soft
+          path: builder/bin/targets/ramips/mt7621/*sysupgrade.bin
