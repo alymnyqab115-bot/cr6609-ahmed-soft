@@ -24,7 +24,7 @@ jobs:
         run: |
           cd builder
           make image PROFILE="xiaomi_mi-router-cr6609" \
-                      PACKAGES="luci luci-theme-argon wpad-mesh-openssl -wpad-basic-mbedtls lldpd" \
+          PACKAGES="luci luci-theme-argon wpad-mesh-mbedtls -wpad-basic-mbedtls lldpd" \
             FILES="$GITHUB_WORKSPACE/files"
 
       - name: Upload firmware
