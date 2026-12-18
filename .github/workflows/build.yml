@@ -9,6 +9,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Fix permissions
+        run: chmod +x files/etc/uci-defaults/99-ahmed files/usr/sbin/ahmed-apply
+
       - name: Download Image Builder
         run: |
           sudo apt-get update
