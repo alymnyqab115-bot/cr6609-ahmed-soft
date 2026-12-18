@@ -1,0 +1,8 @@
+{
+  "admin/ahmed": {
+    "title": "الإعدادات السريعة",
+    "order": 5,
+    "action": { "type": "view", "path": "ahmed/quick" },
+    "depends": { "acl": [ "luci-app-ahmed" ] }
+  }
+}

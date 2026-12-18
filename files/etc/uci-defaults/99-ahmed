@@ -1,0 +1,32 @@
+#!/bin/sh
+uci set system.@system[0].hostname='AHMED-SOFT'
+uci set luci.main.mediaurlbase='/luci-static/argon'
+uci set dhcp.lan.ignore='1'
+uci set dhcp.lan.dhcpv6='disabled'
+uci set dhcp.lan.ra='disabled'
+uci set network.lan.proto='static'
+uci set network.lan.ipaddr='192.168.1.1'
+uci set network.lan.netmask='255.255.255.0'
+uci set network.lan.ip6assign='0'
+# WiFi defaults like video
+uci set wireless.radio0.disabled='0'
+uci set wireless.radio0.channel='6'
+uci set wireless.radio0.htmode='HT40'
+uci set wireless.radio0.country='YE'
+uci set wireless.default_radio0.ssid='AHMED-wifi'
+uci set wireless.default_radio0.encryption='none'
+uci set wireless.default_radio0.mode='ap'
+uci set wireless.default_radio0.network='lan'
+uci set wireless.radio1.disabled='0'
+uci set wireless.radio1.channel='153'
+uci set wireless.radio1.htmode='VHT80'
+uci set wireless.radio1.country='YE'
+uci set wireless.default_radio1.ssid='ahmed_5G'
+uci set wireless.default_radio1.encryption='none'
+uci set wireless.default_radio1.mode='ap'
+uci set wireless.default_radio1.network='lan'
+uci set lldpd.config.enable_cdp='1'
+uci set lldpd.config.enable_lldp='1'
+uci commit
+chmod +x /usr/sbin/ahmed-apply
+exit 0

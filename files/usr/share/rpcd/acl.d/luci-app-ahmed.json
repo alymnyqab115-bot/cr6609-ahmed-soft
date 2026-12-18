@@ -1,0 +1,7 @@
+{
+  "luci-app-ahmed": {
+    "description": "Ahmed quick settings",
+    "read": { "uci": [ "ahmed" ] },
+    "write": { "uci": [ "ahmed" ], "file": { "/usr/sbin/ahmed-apply": [ "exec" ] } }
+  }
+}

@@ -1,0 +1,60 @@
+#!/bin/sh
+. /lib/functions.sh
+config_load ahmed
+config_get ssid main ssid 'AHMED-wifi'
+config_get key main key ''
+config_get mode main mode 'none'
+config_get wds_ssid main wds_ssid ''
+config_get wds_key main wds_key ''
+config_get ipaddr main ipaddr '192.168.1.1'
+config_get netmask main netmask '255.255.255.0'
+config_get vlan_enable main vlan_enable '0'
+config_get vlan_id main vlan_id '10'
+uci set wireless.default_radio0.ssid="$ssid"
+uci set wireless.default_radio1.ssid="${ssid}_5G"
+if [ -z "$key" ]; then
+  uci set wireless.default_radio0.encryption='none'
+  uci set wireless.default_radio1.encryption='none'
+else
+  uci set wireless.default_radio0.encryption='psk2'
+  uci set wireless.default_radio0.key="$key"
+  uci set wireless.default_radio1.encryption='psk2'
+  uci set wireless.default_radio1.key="$key"
+fi
+# remove old wds/mesh interfaces
+uci -q delete wireless.ahmed_wds
+uci -q delete wireless.ahmed_mesh
+case "$mode" in
+  wds_ap|wds_sta)
+    uci set wireless.ahmed_wds='wifi-iface'
+    uci set wireless.ahmed_wds.device='radio0'
+    uci set wireless.ahmed_wds.network='lan'
+    uci set wireless.ahmed_wds.ssid="$wds_ssid"
+    uci set wireless.ahmed_wds.encryption='psk2'
+    uci set wireless.ahmed_wds.key="$wds_key"
+    if [ "$mode" = 'wds_ap' ]; then uci set wireless.ahmed_wds.mode='ap'; uci set wireless.ahmed_wds.wds='1';
+    else uci set wireless.ahmed_wds.mode='sta'; uci set wireless.ahmed_wds.wds='1'; fi
+    ;;
+  mesh_ap|mesh_sta)
+    uci set wireless.ahmed_mesh='wifi-iface'
+    uci set wireless.ahmed_mesh.device='radio1'
+    uci set wireless.ahmed_mesh.network='lan'
+    uci set wireless.ahmed_mesh.mode='mesh'
+    uci set wireless.ahmed_mesh.mesh_id="$wds_ssid"
+    uci set wireless.ahmed_mesh.encryption='sae'
+    uci set wireless.ahmed_mesh.key="$wds_key"
+    uci set wireless.ahmed_mesh.mesh_fwding='1'
+    ;;
+esac
+uci set network.lan.ipaddr="$ipaddr"
+uci set network.lan.netmask="$netmask"
+if [ "$vlan_enable" = '1' ]; then
+  uci set network.lan.device="br-lan.$vlan_id"
+else
+  uci set network.lan.device='br-lan'
+fi
+uci set dhcp.lan.ignore='1'
+uci commit
+wifi reload
+/etc/init.d/network reload
+echo OK
